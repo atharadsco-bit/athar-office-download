@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'">
+<title>مكتب أثر</title>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<header id="bar">
+  <div class="brand"><img class="lk lk-d" src="img/lockup-white.webp" alt="أثر" height="18"><img class="lk lk-l" src="img/lockup-black.webp" alt="أثر" height="18"><b id="brand">مكتب أثر</b></div>
+  <div class="nav">
+    <button type="button" class="ic" id="back" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" class="ic" id="fwd" aria-label="تقدّم"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button type="button" class="ic" id="reload" aria-label="تحديث الصفحة"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+  </div>
+  <span class="title" id="title"></span>
+  <div class="mid">
+    <button type="button" id="search" class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="search-l">ابحث عن عميل أو عرض سعر أو صفحة…</span><kbd>Ctrl K</kbd></button>
+  </div>
+  <div class="tools">
+    <button type="button" id="upd" class="upd" hidden><i></i><span>تحديث جاهز</span></button>
+    <span id="net" class="net" title="متصل"></span>
+    <button type="button" class="ic acct" id="menu" aria-label="القائمة"><span class="av" id="av" hidden></span><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <div id="progress"><i></i></div>
+</header>
+
+<main id="stage">
+  <section id="splash" class="panel">
+    <div class="ring"><span class="spin"></span><img class="sym sym-d" src="img/symbol-white.webp" alt="" width="64"><img class="sym sym-l" src="img/symbol-black.webp" alt="" width="64"></div>
+    <h1>مكتب أثر</h1>
+    <p id="sub">عروض الأسعار والفواتير والعملاء والمحتوى في مكان واحد</p>
+    <div class="loader"><i></i></div>
+    <small id="splash-note">جارٍ تجهيز مكتبك…</small>
+  </section>
+  <section id="offline" class="panel" hidden>
+    <div class="off-ico"><svg viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M9.5 5.3A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 3.2-2M12 9.5a10 10 0 0 1 7 3M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg></div>
+    <h1>لا يوجد اتصال بالإنترنت</h1>
+    <p>تأكد من الشبكة أو الواي فاي. البرنامج سيعود تلقائيًا فور رجوع الاتصال.</p>
+    <button type="button" id="retry" class="btn">إعادة المحاولة</button>
+    <small id="retry-note"></small>
+  </section>
+  <footer id="ver"></footer>
+</main>
+<script src="shell.js"></script>
+</body>
+</html>

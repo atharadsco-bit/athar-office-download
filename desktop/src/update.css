@@ -1,0 +1,25 @@
+body.upd-page { background: transparent; display: grid; place-items: center; height: 100vh; padding: 10px; }
+.u-card { width: 100%; height: 100%; border-radius: 20px; padding: 26px 28px 20px; background: radial-gradient(500px 260px at 90% 0%, var(--acc-soft), transparent 60%), var(--bar-bg); border: 1px solid color-mix(in srgb, var(--acc) 35%, transparent); box-shadow: 0 20px 50px rgba(0, 0, 0, .45); display: flex; flex-direction: column; gap: 14px; -webkit-app-region: drag; }
+.u-card button { -webkit-app-region: no-drag; }
+.u-top { display: flex; align-items: center; gap: 14px; }
+.u-logo { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: var(--panel2); border: 1px solid var(--line); }
+.u-h { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.u-h small { color: var(--acc); font-weight: 700; font-size: 12.5px; }
+.u-h h1 { font-size: 22px; font-weight: 800; }
+.u-vv { font: 600 12px "Segoe UI", sans-serif; color: var(--muted); white-space: nowrap; }
+#u-text { color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+.u-bar { height: 8px; border-radius: 8px; background: var(--line); overflow: hidden; }
+.u-bar i { display: block; height: 100%; width: 0; border-radius: 8px; background: var(--acc); transition: width .3s; }
+body.done .u-bar i { background: var(--green); }
+.u-meta { display: flex; justify-content: flex-end; font-size: 12px; color: var(--muted); margin-top: -8px; }
+.u-new { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.u-new b { font-size: 13.5px; }
+.u-new ul { list-style: none; padding: 0; display: grid; gap: 4px; }
+.u-new li { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.7; color: var(--muted); }
+.u-new li::before { content: ""; width: 7px; height: 7px; flex: none; margin-top: 8px; border-radius: 50%; background: var(--acc); }
+.u-actions { display: flex; align-items: center; gap: 10px; margin-top: auto; }
+.u-actions .btn { margin-top: 0; flex: 1; }
+.u-actions .btn[hidden] { display: none; }
+.u-later { height: 44px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--line); background: none; color: var(--text); font: 700 14px Cairo, system-ui, sans-serif; cursor: pointer; }
+.u-later:hover { background: var(--hover); }
+.u-note { color: var(--dim); font-size: 12px; text-align: center; }
