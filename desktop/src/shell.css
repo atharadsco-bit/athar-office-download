@@ -3,7 +3,7 @@
 
 :root {
   /* the portal's own colours, night */
-  --bar: 40px;
+  --bar: 56px;
   --bg: #090a0d;
   --bar-bg: #0b0c10;
   --panel: #111318;
@@ -73,7 +73,8 @@ body.mac.fullscreen #bar { padding-left: 12px; }
 #progress { position: absolute; inset: auto 0 -1px 0; height: 2px; overflow: hidden; opacity: 0; transition: opacity .25s; }
 #progress.on { opacity: 1; }
 #progress i { position: absolute; inset-block: 0; width: 30%; background: linear-gradient(90deg, transparent, var(--acc), transparent); animation: slide 1.1s ease-in-out infinite; }
-body:not(.ready) .mid, body:not(.ready) .nav, body:not(.ready) .title { visibility: hidden; }
+/* 2.0: while the portal is showing, its own header is the title bar; this bar only appears on the splash and offline screens */
+.mid, .nav, .title { display: none !important; }
 @media (max-width: 1180px) { .search kbd, .title { display: none; } }
 
 /* ---------- splash / offline ---------- */
@@ -98,3 +99,4 @@ body:not(.ready) .mid, body:not(.ready) .nav, body:not(.ready) .title { visibili
 @keyframes slide { 0% { inset-inline-start: -40%; } 100% { inset-inline-start: 100%; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: 0s !important; animation-iteration-count: 1 !important; } }
+.tools { margin-inline-start: auto; }

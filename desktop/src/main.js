@@ -1,7 +1,8 @@
-// مكتب أثر — Athar Office for Windows and macOS.
-// The window is the app's own shell: a slim title bar (back, forward, reload, quick search, account menu) with the
-// system's own window buttons, a splash and an offline screen, and an update window. The live portal runs inside it,
-// so everyone always gets the latest version. Pages outside the portal open in the normal browser.
+// مكتب أثر 2.0 — Athar Office for Windows and macOS.
+// One bar, like the apps people use every day: the portal's own header IS the window's title bar (drag to move,
+// back / forward / reload at its start, the app menu at its end, the system window buttons over the corner).
+// The app's own screens cover the moments the portal is not there: splash, offline, and the update window.
+// The live portal runs inside, so everyone always gets the latest version. Other pages open in the browser.
 const { app, BrowserWindow, WebContentsView, Menu, shell, session, ipcMain, dialog, nativeTheme, nativeImage, clipboard, net, Notification } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -9,7 +10,7 @@ const fs = require('fs');
 const DEV = !app.isPackaged && process.env.ATHAR_SITE; // local testing only
 const SITE = DEV || 'https://athar-egy.net';
 const SUPA = 'joypurkohutvtbhezxgl.supabase.co';
-const BAR = 40;
+const BAR = 56; // height of the portal header = the title bar
 const ALLOWED_HOSTS = new Set(['athar-egy.net', 'www.athar-egy.net', SUPA]);
 const isMac = process.platform === 'darwin';
 const isWin = process.platform === 'win32';
@@ -39,30 +40,58 @@ const base = () => SITE + (state.lang === 'en' ? '/en/portal/' : '/portal/');
 // Athar's own colours (same as the portal), night and day
 const PAL = { dark: { bg: '#090a0d', bar: '#0b0c10', sym: '#c6cbd3' }, light: { bg: '#f5f4ef', bar: '#ffffff', sym: '#4a4f5b' } };
 const pal = () => PAL[state.theme] || PAL.dark;
+// Windows draws its buttons top-right: over the sidebar (always dark) in Arabic, over the header in English
+const overlay = () => (state.lang === 'en' || !attached ? { color: pal().bar, symbolColor: pal().sym } : { color: '#0b0c11', symbolColor: '#c6cbd3' });
 
 function pushState() {
   if (!win || win.isDestroyed()) return;
   const wc = site && site.webContents; const h = wc && wc.navigationHistory;
-  win.webContents.send('shell:state', { ...state, version: app.getVersion(), canBack: !!(h && h.canGoBack()), canForward: !!(h && h.canGoForward()) });
+  const s = { ...state, version: app.getVersion(), canBack: !!(h && h.canGoBack()), canForward: !!(h && h.canGoForward()) };
+  win.webContents.send('shell:state', s);
+  if (wc && !wc.isDestroyed()) wc.send('athar:state', { canBack: s.canBack, canForward: s.canForward, loading: s.loading, online: s.online, updateReady: s.updateReady });
 }
 
 function layout() {
   if (!win || !site) return;
   const [w, h] = win.getContentSize();
-  const top = state.fullscreen && !isMac ? 0 : BAR;
-  site.setBounds({ x: 0, y: top, width: w, height: Math.max(0, h - top) });
+  site.setBounds({ x: 0, y: 0, width: w, height: h }); // the portal header is the title bar
 }
 let attached = false;
 function showSite(on) {
   if (!site || on === attached) return;
   if (on) { win.contentView.addChildView(site); layout(); site.webContents.focus(); } else win.contentView.removeChildView(site);
-  attached = on;
+  attached = on; applyTheme();
 }
 const siteJs = (code) => (site ? site.webContents.executeJavaScript(code).catch(() => null) : Promise.resolve(null));
 
-// Inside the app the portal is the whole product: no "install the app" offers, and app-style scrollbars
+// Inside the app the portal is the whole product: no "install the app" offers, app-style scrollbars, and its header
+// becomes the title bar. Window buttons: Windows top-right (138 px), macOS top-left (traffic lights, 80 px).
 const SITE_CSS = `
-[data-install], .dk-auth, .dk-b { display: none !important; }
+[data-install], .dk-auth, .dk-b, html.dk2 .top .menu-b { display: none !important; }
+html.dk2 { --dk-bar: ${BAR}px; }
+html.dk2 .top { height: var(--dk-bar); min-height: var(--dk-bar); padding-block: 0; box-sizing: border-box; gap: .6rem; -webkit-app-region: drag; background: var(--dk-top, #0b0c10); backdrop-filter: none; }
+html.dk2[data-theme=light] .top { --dk-top: #ffffff; }
+html.dk2 .top :is(button, a, input, select, label, kbd, .pv, .bell-w, .bell-p, .crumb) { -webkit-app-region: no-drag; }
+html.dk2 .side { padding-top: 0; }
+html.dk2 .side .brand { height: var(--dk-bar); display: flex; align-items: center; margin: 0 -.85rem .2rem; padding: 0 1.1rem; border-bottom: 1px solid #1a1d25; -webkit-app-region: drag; box-sizing: border-box; }
+html.dk2 .side .brand img { height: 1.45rem; -webkit-app-region: no-drag; }
+html.dk2.dk-win[dir=rtl] .side .brand { padding-right: 150px; }
+html.dk2.dk-win[dir=ltr] .top { padding-right: 150px; }
+html.dk2.dk-mac[dir=ltr] .side .brand { padding-left: 86px; }
+html.dk2.dk-mac[dir=rtl] .top { padding-left: 86px; }
+.auth-mode::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 40px; z-index: 50; -webkit-app-region: drag; }
+.dk2-nav { display: flex; align-items: center; gap: 2px; flex: none; }
+.dk2-nav button, .dk2-menu { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--mute, #9298a5); cursor: pointer; padding: 0; }
+.dk2-nav button:hover:not(:disabled), .dk2-menu:hover { background: color-mix(in srgb, currentColor 12%, transparent); color: var(--txt, #eceef3); }
+.dk2-nav button:disabled { opacity: .3; cursor: default; }
+[dir=ltr] .dk2-nav svg { transform: scaleX(-1); }
+.dk2-nav .spin svg { animation: dk2spin .8s linear infinite; }
+@keyframes dk2spin { to { transform: rotate(360deg); } }
+.dk2-end { display: flex; align-items: center; gap: 6px; flex: none; }
+.dk2-sep { width: 1px; height: 22px; background: var(--line, #23262f); margin-inline: 2px; }
+.dk2-upd { height: 28px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 99px; background: color-mix(in srgb, #3ecf8e 16%, transparent); color: #2fb67a; font: 700 12px Cairo, system-ui, sans-serif; cursor: pointer; }
+.dk2-upd[hidden], .dk2-off[hidden] { display: none; }
+.dk2-off { height: 26px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 99px; background: color-mix(in srgb, #ff5d6c 14%, transparent); color: #ff5d6c; font: 700 12px Cairo, system-ui, sans-serif; }
 ::-webkit-scrollbar { width: 11px; height: 11px; }
 ::-webkit-scrollbar-thumb { background: rgba(140, 146, 160, .28); border-radius: 8px; border: 3px solid transparent; background-clip: content-box; }
 ::-webkit-scrollbar-thumb:hover { background-color: rgba(140, 146, 160, .45); }
@@ -75,7 +104,7 @@ function applyTheme() {
   const p = pal();
   win.setBackgroundColor(p.bg);
   if (site) site.setBackgroundColor(p.bg);
-  if (isWin) { try { win.setTitleBarOverlay({ color: p.bar, symbolColor: p.sym, height: BAR - 1 }); } catch { /* ignore */ } }
+  if (isWin) { try { win.setTitleBarOverlay({ ...overlay(), height: BAR - 1 }); } catch { /* ignore */ } }
 }
 
 function createWindow() {
@@ -86,8 +115,8 @@ function createWindow() {
     title: L('مكتب أثر', 'Athar Office'), backgroundColor: p.bg, show: false,
     icon: path.join(__dirname, '..', 'build', isWin ? 'icon.ico' : 'icon.png'),
     titleBarStyle: 'hidden',
-    ...(isWin ? { titleBarOverlay: { color: p.bar, symbolColor: p.sym, height: BAR - 1 } } : {}),
-    ...(isMac ? { trafficLightPosition: { x: 14, y: 13 } } : {}),
+    ...(isWin ? { titleBarOverlay: { ...overlay(), height: BAR - 1 } } : {}),
+    ...(isMac ? { trafficLightPosition: { x: 16, y: 21 } } : {}),
     webPreferences: { preload: path.join(__dirname, 'shell-preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false }
   });
   if (!isMac) win.setMenuBarVisibility(false);
@@ -226,7 +255,7 @@ ipcMain.on('athar:notify', (_e, n) => {
 });
 ipcMain.on('athar:lang', (_e, lg) => {
   const v = lg === 'en' ? 'en' : 'ar'; if (v === state.lang) return;
-  state.lang = v; setPref('lang', v); buildMenu(); pushState(); sendUpd();
+  state.lang = v; setPref('lang', v); applyTheme(); buildMenu(); pushState(); sendUpd();
 });
 ipcMain.on('athar:theme', (_e, t) => {
   const v = t === 'light' ? 'light' : 'dark'; if (v === state.theme) return;
@@ -244,7 +273,7 @@ async function clearData() {
 function toggleLang() {
   if (!site) return;
   const hash = site.webContents.getURL().split('#')[1] || '/dash';
-  state.lang = state.lang === 'en' ? 'ar' : 'en'; setPref('lang', state.lang); buildMenu(); pushState();
+  state.lang = state.lang === 'en' ? 'ar' : 'en'; setPref('lang', state.lang); applyTheme(); buildMenu(); pushState();
   site.webContents.loadURL(base() + '#' + hash);
 }
 function setAutostart(on) { setPref('autostart', on); try { app.setLoginItemSettings({ openAtLogin: on, args: ['--hidden'] }); } catch { /* ignore */ } }
@@ -378,6 +407,7 @@ app.on('window-all-closed', () => { if (!isMac) app.quit(); });
 // local testing only: screenshot the window and the portal view, then quit
 if (DEV && process.env.ATHAR_SHOT) app.whenReady().then(() => setTimeout(async () => {
   const out = process.env.ATHAR_SHOT;
+  if (process.env.ATHAR_EVAL) { await siteJs(process.env.ATHAR_EVAL); await new Promise((r) => setTimeout(r, 1200)); }
   fs.writeFileSync(out + '-shell.png', (await win.webContents.capturePage()).toPNG());
   if (attached) fs.writeFileSync(out + '-view.png', (await site.webContents.capturePage()).toPNG());
   fs.writeFileSync(out + '-b.json', JSON.stringify({ size: win.getContentSize(), view: attached ? site.getBounds() : null }));
